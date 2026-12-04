@@ -1,54 +1,41 @@
-# React + TypeScript + Vite
+# Kali
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A nutrition tracker built around Filipino food, from sinigang to sorbetes. Snap a photo of your meal and Kali works out what it is, logs it against your goal, and answers questions about it in a chat.
 
-Currently, two official plugins are available:
+[![Devpost](https://img.shields.io/badge/Devpost-Kali-003E54?logo=devpost&logoColor=white)](https://devpost.com/software/cali-lkg6mf)
+![Azure OpenAI](https://img.shields.io/badge/Azure_OpenAI-GPT--4o-0078D4)
+![Azure Functions](https://img.shields.io/badge/Azure_Functions-API-0062AD)
+![Cosmos DB](https://img.shields.io/badge/Cosmos_DB-food_logs-2E6FBE)
+![React](https://img.shields.io/badge/React-TypeScript-61DAFB?logo=react&logoColor=black)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+<p align="center"><img src="docs/cover.jpg" width="820" alt="Kali screens: daily summary, meal photo chat, food log and weight chart"></p>
 
-## Expanding the ESLint configuration
+Built for the [Azure AI Developer Hackathon](https://azureaidev.devpost.com/), 2025.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## What it does
 
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+- **Meal photos:** upload a photo and GPT-4o vision on Azure OpenAI identifies the dish and estimates calories and macros.
+- **Chat:** ask follow-up questions about a meal or your day.
+- **Food log and goals:** set a goal weight, log meals, and see calories, macros and weight trends.
+- **Streaks:** a daily calendar that rewards logging.
+
+## How it's built
+
+| Part | Service |
+| --- | --- |
+| Front end | React, TypeScript and Vite, hosted on Azure Static Web Apps |
+| API | Azure Functions (Node.js): save, list and delete food logs, chat history |
+| Data | Azure Cosmos DB |
+| Meal photos | Azure Blob Storage |
+| AI | Azure OpenAI, GPT-4o with image input |
+
+## Run it locally
+
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+The API lives in `api/` and runs with Azure Functions Core Tools (`func start`). Settings come from environment variables: `COSMOS_DB_ENDPOINT` and `COSMOS_DB_KEY` for the API, and the `VITE_AZURE_OPENAI_*` and `VITE_AZURE_SAS_TOKEN` values for the front end.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
-```
+> Hackathon prototype. The front end calls Azure OpenAI directly, which is fine for a demo but not for production: a real deployment would move that call behind the API.
